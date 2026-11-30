@@ -4,6 +4,8 @@ Le novità di ogni versione, scritte per chi usa le skill. Formato [Keep a Chang
 
 ## [Non rilasciato]
 
+## [0.5.0] - 2026-11-30
+
 ### Aggiunto
 
 - Bollettino con immagini: la nota può avere una sezione `## Immagini` (foto della location, logo di un club ospite…, di norma da `Altri documenti/` dell'evento). `rtit bollettino` le mette affiancate e centrate sotto l'invito, tutte alla stessa altezza (3,75 cm, o quella indicata con `| 5 cm`), e si ferma con un errore chiaro se un file manca, non è PNG, JPG, GIF o BMP, o se una riga della sezione non si riesce a leggere. Elenco con `-`, `*`, `+` o numerato; altezza in cm o mm. Anche `--json-contesto` accetta la lista `immagini`, con percorsi relativi al file JSON.
