@@ -6,7 +6,9 @@ successivo lo ritrova. Struttura di default (configurabile in `archivio.*` del p
 
     <archivio.percorso>/
         rtit-profilo.yaml · rtit-profilo.decisioni.yaml
-        Documenti legali/                            (Statuto e regolamenti, Fiscale e PEC, Banca, Loghi e modelli)
+        Documenti legali/                            (Statuto e regolamenti, Fiscale e PEC, Banca)
+        Loghi e modelli/                             (loghi, stemma, modello del bollettino, carta intestata)
+        Soci e contatti/                             (elenco soci e contatti: dati personali, solo direttivo)
         Anni sociali/AAAA-AAAA/
             _Indice AAAA-AAAA.md                     (indice dell'anno: eventi, bollettini, verbali…)
             Eventi/AAAA-MM-GG Nome/
@@ -132,19 +134,64 @@ def _plan_dir(path: Path, planned: list[dict[str, Any]], apply: bool) -> None:
         path.mkdir(parents=True, exist_ok=True)
 
 
-def ensure_year_structure(profile: dict[str, Any], anno: str, root: Path, apply: bool = False) -> dict[str, Any]:
-    """Crea (o mostra) `Documenti legali/`, le cartelle standard dell'anno sociale e la nota indice.
+def general_folders_to_move(profile: dict[str, Any], root: Path) -> list[dict[str, str]]:
+    """Cartelle generali (es. `Loghi e modelli`) ancora dentro `Documenti legali/`, come nelle versioni
+    precedenti: vanno spostate nella radice dall'utente. Non sposta nulla.
 
-    Non sovrascrive nulla: crea solo ciò che manca.
+    Se la cartella esiste in entrambi i posti (per esempio una copia vuota ricreata da una versione
+    precedente), la voce ha una `nota`: decide l'utente se eliminarla o unire i contenuti.
+    """
+    arch = profile["archivio"]
+    legali_rel = arch.get("documenti_legali")
+    if not legali_rel:
+        return []
+    legali = root / legali_rel
+    voci: list[dict[str, str]] = []
+    for name in arch.get("cartelle_generali") or []:
+        if not (legali / name).is_dir():
+            continue
+        voce = {"da": str(legali / name), "a": str(root / name)}
+        if (root / name).exists():
+            voce["nota"] = (
+                "esiste anche nella radice: se questa è vuota si può eliminare, altrimenti unisci i contenuti"
+            )
+        voci.append(voce)
+    return voci
+
+
+def folder_profile_warnings(profile: dict[str, Any]) -> list[str]:
+    """Profili scritti con le versioni precedenti: una cartella generale ancora fra le cartelle legali."""
+    arch = profile["archivio"]
+    generali = set(arch.get("cartelle_generali") or [])
+    return [
+        f"'{name}' sta fra le cartelle generali, nella radice: toglila da archivio.cartelle_legali nel profilo"
+        for name in arch.get("cartelle_legali") or []
+        if name in generali
+    ]
+
+
+def ensure_year_structure(profile: dict[str, Any], anno: str, root: Path, apply: bool = False) -> dict[str, Any]:
+    """Crea (o mostra) `Documenti legali/`, le cartelle generali nella radice, le cartelle standard
+    dell'anno sociale e la nota indice.
+
+    Non sovrascrive e non sposta nulla: crea solo ciò che manca. Una cartella generale che sta ancora dentro
+    `Documenti legali/` non viene ricreata vuota nella radice: finisce in `da_spostare`.
     """
     arch = profile["archivio"]
     planned: list[dict[str, Any]] = []
+    generali = list(arch.get("cartelle_generali") or [])
     legali_rel = arch.get("documenti_legali")
     if legali_rel:
         legali = root / legali_rel
         _plan_dir(legali, planned, apply)
         for name in arch.get("cartelle_legali") or []:
-            _plan_dir(legali / name, planned, apply)
+            if name not in generali:  # profilo vecchio: non ricreare la cartella dentro Documenti legali
+                _plan_dir(legali / name, planned, apply)
+    da_spostare = general_folders_to_move(profile, root)
+    solo_vecchie = {Path(m["a"]).name for m in da_spostare if "nota" not in m}
+    for name in generali:
+        if name not in solo_vecchie:
+            _plan_dir(root / name, planned, apply)
     if arch.get("anni"):
         _plan_dir(root / arch["anni"].format(anno=anno), planned, apply)
     for key in CARTELLE_ANNO:
@@ -157,7 +204,13 @@ def ensure_year_structure(profile: dict[str, Any], anno: str, root: Path, apply:
         if apply and not indice.exists():
             indice.parent.mkdir(parents=True, exist_ok=True)
             indice.write_text(render_template("indice-anno.md", {"anno": anno}), encoding="utf-8")
-    return {"anno": anno, "applica": apply, "elementi": planned}
+    result: dict[str, Any] = {"anno": anno, "applica": apply, "elementi": planned}
+    if da_spostare:
+        result["da_spostare"] = da_spostare
+    avvisi = folder_profile_warnings(profile)
+    if avvisi:
+        result["avvisi"] = avvisi
+    return result
 
 
 def event_folder_for(profile: dict[str, Any], d: date, title: str, root: Path | None = None) -> Path:

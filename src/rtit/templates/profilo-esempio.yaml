@@ -30,7 +30,7 @@ intestazione:                            # colonna sinistra del bollettino
     - "00000, Esempio (XX)"
   charter: "1 gennaio 2000"
   tavola_madrina: "RT 0 Esempio"
-  loghi: []                              # fino a 2 PNG (sinistra, destra), percorsi relativi a questo file
+  loghi: []                              # fino a 2 PNG: stemma (sotto), logo Round Table (sopra); percorsi relativi a questo file
 
 direttivo:
   anno: "2026-2027"
@@ -46,7 +46,7 @@ direttivo:
 bollettino:
   # destinatari_pc: []                   # default (tavola): Presidente, Vice e Segretario Nazionale + Comitato di Zona + Presidenti delle Tavole della Zona
   aperta_a: "Tablers, ex Tablers, aspiranti e amici"
-  # template: "bollettino-tavola.docx"   # template Word personalizzato (con i segnaposto {{ … }})
+  # template: "Loghi e modelli/bollettino-tavola.docx"   # template Word personalizzato (con i segnaposto {{ … }})
 
 archivio:                                # la cartella CONDIVISA della tavola: tutto il lavoro sta qui
   # percorso: "."                                     # questo file sta già nella cartella principale dell'archivio
@@ -58,7 +58,8 @@ archivio:                                # la cartella CONDIVISA della tavola: t
   # Struttura (percorsi relativi alla cartella principale; {anno} = anno sociale, es. 2026-2027).
   # I bollettini stanno nella cartella Bollettini/ di ogni evento, senza copie altrove.
   documenti_legali: "Documenti legali"
-  cartelle_legali: ["Statuto e regolamenti", "Fiscale e PEC", "Banca", "Loghi e modelli"]
+  cartelle_legali: ["Statuto e regolamenti", "Fiscale e PEC", "Banca"]
+  cartelle_generali: ["Loghi e modelli", "Soci e contatti"]   # nella radice; Soci e contatti ha dati personali: solo direttivo
   anni: "Anni sociali/{anno}"
   eventi: "Anni sociali/{anno}/Eventi"
   direttivo: "Anni sociali/{anno}/Direttivo"

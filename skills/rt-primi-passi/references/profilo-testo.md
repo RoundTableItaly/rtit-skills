@@ -32,7 +32,7 @@ Intestazione bollettino:
 
 Strumenti:
 - Calendario della tavola: Google Calendar condiviso (connettore attivo: sì/no)
-- Archivio condiviso: Google Drive (o OneDrive, Dropbox…), cartella "RT 99 Esempio" → Documenti legali; Anni sociali/{anno}/Eventi (ogni evento con Bollettini, Form, Altri documenti), Direttivo, Tesoreria, Comunicazione
+- Archivio condiviso: Google Drive (o OneDrive, Dropbox…), cartella "RT 99 Esempio" → Documenti legali; Loghi e modelli; Soci e contatti; Anni sociali/{anno}/Eventi (ogni evento con Bollettini, Form, Altri documenti), Direttivo, Tesoreria, Comunicazione
 - Tabler World: usato per pubblicare gli eventi (sì/no)
 - App RTIT: https://app.roundtable.it (unità: rt-99-esempio, zona-esempio)
 

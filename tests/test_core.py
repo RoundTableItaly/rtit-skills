@@ -252,14 +252,54 @@ def test_legacy_profile_keys(tmp_path: Path):
     assert not archive.has_archive(load_profile(f))
 
 
+def test_cartelle_generali_ancora_nei_documenti_legali(profile: dict):
+    """Archivio fatto con le versioni precedenti: la cartella si segnala, non si duplica e non si sposta."""
+    root = archive.archive_root(profile)
+    vecchia = root / "Documenti legali" / "Loghi e modelli"
+    vecchia.mkdir(parents=True)
+    (vecchia / "logo.png").write_bytes(b"x")
+    out = archive.ensure_year_structure(profile, "2026-2027", root, apply=True)
+    assert out["da_spostare"] == [{"da": str(vecchia), "a": str(root / "Loghi e modelli")}]
+    assert not (root / "Loghi e modelli").exists()  # niente doppione vuoto nella radice
+    assert (vecchia / "logo.png").is_file()  # niente spostato da solo
+    assert (root / "Soci e contatti").is_dir()  # quella che mancava del tutto nasce nella radice
+    vecchia.rename(root / "Loghi e modelli")
+    assert archive.general_folders_to_move(profile, root) == []
+
+
+def test_profilo_vecchio_con_loghi_fra_le_cartelle_legali(profile: dict):
+    """Profilo creato con le versioni precedenti: dopo lo spostamento la cartella non rinasce vuota
+    dentro Documenti legali, e c'è un avviso per sistemare il profilo."""
+    root = archive.archive_root(profile)
+    profile["archivio"]["cartelle_legali"] = ["Statuto e regolamenti", "Fiscale e PEC", "Banca", "Loghi e modelli"]
+    (root / "Loghi e modelli").mkdir(parents=True)  # già spostata nella radice dall'utente
+    out = archive.ensure_year_structure(profile, "2026-2027", root, apply=True)
+    assert not (root / "Documenti legali" / "Loghi e modelli").exists()
+    assert "da_spostare" not in out
+    assert any("Loghi e modelli" in a and "cartelle_legali" in a for a in out["avvisi"])
+
+
+def test_cartella_generale_in_entrambi_i_posti(profile: dict):
+    root = archive.archive_root(profile)
+    (root / "Documenti legali" / "Loghi e modelli").mkdir(parents=True)
+    (root / "Loghi e modelli").mkdir()
+    [voce] = archive.general_folders_to_move(profile, root)
+    assert voce["a"] == str(root / "Loghi e modelli") and "radice" in voce["nota"]
+
+
 def test_year_structure(profile: dict):
     root = archive.archive_root(profile)
     dry = archive.ensure_year_structure(profile, "2026-2027", root)
     assert not any(e["esiste"] for e in dry["elementi"])
     assert not any(root.iterdir())
     archive.ensure_year_structure(profile, "2026-2027", root, apply=True)
-    for sub in ("Statuto e regolamenti", "Fiscale e PEC", "Banca", "Loghi e modelli"):
-        assert (root / "Documenti legali" / sub).is_dir()
+    assert sorted(p.name for p in (root / "Documenti legali").iterdir()) == [
+        "Banca",
+        "Fiscale e PEC",
+        "Statuto e regolamenti",
+    ]
+    for sub in ("Loghi e modelli", "Soci e contatti"):  # nella radice, non fra i documenti legali
+        assert (root / sub).is_dir()
     anno = root / "Anni sociali" / "2026-2027"
     assert sorted(p.name for p in anno.iterdir() if p.is_dir()) == ["Comunicazione", "Direttivo", "Eventi", "Tesoreria"]
     assert not (anno / "Bollettini").exists()

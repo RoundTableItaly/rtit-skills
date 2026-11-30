@@ -13,6 +13,7 @@ rtit bollettino --json-contesto contesto.json --out-dir "<cartella di prova>"   
 ```
 
 - Di default DOCX e PDF nascono **accanto alla nota**, nella cartella `Bollettini/` dell'evento. Nessuna copia altrove: l'indice dell'anno elenca i bollettini.
+- Le immagini della sezione `## Immagini` della nota finiscono nel Word affiancate sotto l'invito; con `--json-contesto` la lista `immagini` contiene percorsi relativi al file JSON. Se l'esito ha `avvisi`, riferiscili all'utente: di solito il modello della tavola non ha il paragrafo delle immagini (vedi [formato-nota.md](formato-nota.md)).
 - `--out-dir` serve **solo per le anteprime**: scegli una cartella fuori dall'archivio (es. `anteprima/` sul PC). I file di prova non vanno in `Bollettini/`.
 - `--archivio <cartella>` indica l'archivio condiviso se è diverso da `archivio.percorso` del profilo.
 - Non sovrascrive mai i file esistenti senza `--force`: usalo **solo** dopo conferma esplicita dell'utente sui file ufficiali.
@@ -22,7 +23,7 @@ rtit bollettino --json-contesto contesto.json --out-dir "<cartella di prova>"   
 
 Per esempio Claude.ai: nello zip della skill c'è `assets/generico.docx`, lo stesso modello con i segnaposto `{{ … }}` descritti in [formato-nota.md](formato-nota.md).
 
-- Se `docxtpl` è disponibile (`pip install docxtpl`), compila il modello con il contesto raccolto.
+- Se `docxtpl` è disponibile (`pip install docxtpl`), compila il modello con il contesto raccolto. Le immagini vanno passate come `InlineImage(tpl, percorso, height=Mm(37.5))` nella lista `immagini`.
 - Altrimenti sostituisci i segnaposto con `python-docx`.
 - Consegna il file all'utente e ricordagli di salvarlo in `<cartella evento>/Bollettini/`.
 
