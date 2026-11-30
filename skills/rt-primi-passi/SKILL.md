@@ -72,7 +72,9 @@ Va bene qualsiasi cloud che il direttivo usa già (Google Drive anche condiviso,
 ```
 <Archivio condiviso>/
 ├── rtit-profilo.yaml · rtit-profilo.decisioni.yaml
-├── Documenti legali/      Statuto e regolamenti · Fiscale e PEC · Banca · Loghi e modelli
+├── Documenti legali/      Statuto e regolamenti · Fiscale e PEC · Banca
+├── Loghi e modelli/       loghi, stemma, modello del bollettino
+├── Soci e contatti/       elenco soci e contatti (dati personali: solo direttivo)
 └── Anni sociali/2026-2027/
     ├── _Indice 2026-2027.md
     ├── Eventi/AAAA-MM-GG Nome evento/   nota, pack, Bollettini/, Form/, Altri documenti/
@@ -84,7 +86,7 @@ Va bene qualsiasi cloud che il direttivo usa già (Google Drive anche condiviso,
 Cosa va in ogni cartella, campi del profilo e regole sui nomi: [references/struttura-archivio.md](references/struttura-archivio.md). Se la tavola ha già cartelle sue, **non riorganizzarle senza un sì esplicito**: indica i suoi percorsi nei campi `archivio.*`.
 
 ```bash
-rtit archivio struttura                           # anteprima: Documenti legali + cartelle dell'anno in corso
+rtit archivio struttura                           # anteprima: Documenti legali, Loghi e modelli, Soci e contatti + cartelle dell'anno in corso
 rtit archivio struttura --applica                 # le crea, con l'indice dell'anno (non sovrascrive)
 rtit archivio struttura --anno 2027-2028 --applica   # prepara l'anno nuovo (prima dell'AGM)
 rtit archivio verifica                            # cartelle evento con la stessa data: possibili doppioni

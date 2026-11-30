@@ -4,6 +4,10 @@ Controlla testi e contenuti di DOCX/ZIP. Termini privati aggiuntivi (nomi, sigle
 ID di calendari) si passano con la variabile RTIT_LEAK_DENYLIST, separati da virgole: la lista
 non va mai scritta nel repository.
 
+L'esito non ripete mai ciò che ha trovato, perché in CI finisce in un log pubblico: indica file,
+riga e tipo, con i soli primi caratteri del valore; per un termine della lista privata, solo il suo
+numero d'ordine nella lista. In locale, RTIT_LEAK_MOSTRA=1 mostra i valori per intero (mai in CI).
+
 Uso: python tools/check_leaks.py [percorso ...]
 """
 
@@ -63,6 +67,21 @@ def texts_of(path: Path):
         yield str(path), path.read_text(encoding="utf-8", errors="replace")
 
 
+def mostra_valori() -> bool:
+    """Valori per intero solo in locale e solo su richiesta: mai nei log della CI."""
+    in_ci = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
+    return os.environ.get("RTIT_LEAK_MOSTRA") == "1" and not in_ci
+
+
+def maschera(valore: str) -> str:
+    return repr(valore) if mostra_valori() else f"'{valore[:2]}…' ({len(valore)} caratteri)"
+
+
+def _dove(label: str, text: str, pos: int) -> str:
+    """`file:riga` per i file di testo; per le parti di DOCX/ZIP il nome della parte basta."""
+    return label if "!" in label else f"{label}:{text.count(chr(10), 0, pos) + 1}"
+
+
 def scan(paths: list[Path]) -> list[str]:
     deny = denylist()
     findings: list[str] = []
@@ -71,11 +90,13 @@ def scan(paths: list[Path]) -> list[str]:
             plain = re.sub(r"<[^>]+>", "", text) if "!" in label else text
             for kind, rx in PATTERNS:
                 for m in rx.finditer(plain):
-                    findings.append(f"{label}: {kind}: {m.group(0)!r}")
+                    findings.append(f"{_dove(label, plain, m.start())}: {kind}: {maschera(m.group(0))}")
             low = plain.lower()
-            for term in deny:
-                if term in low:
-                    findings.append(f"{label}: termine privato: {term!r}")
+            for n, term in enumerate(deny, start=1):
+                pos = low.find(term)
+                if pos >= 0:
+                    nome = repr(term) if mostra_valori() else f"n. {n} di RTIT_LEAK_DENYLIST"
+                    findings.append(f"{_dove(label, plain, pos)}: termine privato {nome}")
     return findings
 
 

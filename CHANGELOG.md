@@ -4,6 +4,23 @@ Le novità di ogni versione, scritte per chi usa le skill. Formato [Keep a Chang
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- Bollettino con immagini: la nota può avere una sezione `## Immagini` (foto della location, logo di un club ospite…, di norma da `Altri documenti/` dell'evento). `rtit bollettino` le mette affiancate e centrate sotto l'invito, tutte alla stessa altezza (3,75 cm, o quella indicata con `| 5 cm`), e si ferma con un errore chiaro se un file manca, non è PNG, JPG, GIF o BMP, o se una riga della sezione non si riesce a leggere. Elenco con `-`, `*`, `+` o numerato; altezza in cm o mm. Anche `--json-contesto` accetta la lista `immagini`, con percorsi relativi al file JSON.
+- Se le immagini non stanno affiancate nella colonna, si riducono tutte nella stessa proporzione: restano su una riga e il bollettino non passa a due pagine.
+- Chi usa un modello della tavola (`bollettino.template`) aggiunge il paragrafo delle immagini (segnaposto in `rt-evento/references/formato-nota.md`); finché non c'è, il Word nasce senza immagini e l'esito lo segnala in `avvisi`.
+
+### Cambiato
+
+- Nuovo modello generico del bollettino, ispirato ai bollettini delle tavole: carattere Book Antiqua, colonna sinistra centrata con i due loghi uno sopra l'altro, data e numero sulla stessa riga, titolo grande, condizioni (aperta a, location, dress code, costo, link) in elenco puntato, riga "Link prenotazione" solo se c'è un link (altrimenti "scrivendo al Presidente o al Segretario"), punto finale aggiunto solo se manca, posto per le immagini. I segnaposto sono gli stessi: i modelli delle tavole non cambiano.
+- `intestazione.loghi`: il primo logo va sotto (stemma), il secondo sopra (logo Round Table).
+- Archivio condiviso: `Loghi e modelli` esce da `Documenti legali/` e va nella radice, accanto alla nuova cartella `Soci e contatti` (elenco soci e contatti: dati personali, solo direttivo). In `Documenti legali/` restano Statuto e regolamenti, Fiscale e PEC, Banca. Nuova chiave del profilo `archivio.cartelle_generali`; `rtit archivio struttura --applica` crea le due cartelle nella radice.
+- `rtit archivio struttura` e `rtit archivio verifica` segnalano le cartelle generali rimaste dentro `Documenti legali/` (`da_spostare`, `cartelle_da_spostare`) invece di crearne un doppione vuoto, e avvisano se il profilo elenca ancora una cartella generale fra `cartelle_legali` (in quel caso non la ricreano dentro `Documenti legali/`); non spostano nulla da sole.
+
+### Da fare dopo l'aggiornamento
+
+- Se l'archivio della tavola ha `Documenti legali/Loghi e modelli`, spostala nella radice (e crea `Soci e contatti` se serve), poi aggiorna nel profilo `bollettino.template`, `intestazione.loghi` e `archivio.cartelle_legali`. Se nel profilo `cartelle_legali` elenca ancora `Loghi e modelli`, toglila: le skill la ignorano e lo segnalano in `avvisi`.
+
 ## [0.4.0] - 2026-10-10
 
 ### Cambiato

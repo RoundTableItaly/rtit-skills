@@ -6,7 +6,7 @@ Il campo `livello` del profilo adatta le skill al ruolo di chi le usa.
 | --- | --- | --- | --- |
 | Profilo, direttivo, firme | ✅ | ✅ (Comitato di Zona) | ✅ (Comitato Nazionale) |
 | Anno sociale | dalla domenica dopo l'AGM (di solito il primo sabato di giugno), formato `AAAA-AAAA` | uguale | uguale |
-| Archivio condiviso (`rt-primi-passi`) | ✅ `Documenti legali/` + `Anni sociali/AAAA-AAAA/` (Eventi, Direttivo, Tesoreria, Comunicazione) | ✅ stessa struttura, cartella della zona | ✅ stessa struttura, cartella del nazionale |
+| Archivio condiviso (`rt-primi-passi`) | ✅ `Documenti legali/`, `Loghi e modelli/`, `Soci e contatti/` + `Anni sociali/AAAA-AAAA/` (Eventi, Direttivo, Tesoreria, Comunicazione) | ✅ stessa struttura, cartella della zona | ✅ stessa struttura, cartella del nazionale |
 | Bollettino: destinatari "e p.c." di default | Nazionale + Comitato di Zona + Presidenti delle tavole della zona | Nazionale + Presidenti delle tavole della zona | Presidenti di Zona + Presidenti di Tavola |
 | Eventi, pack, spese | ✅ | ✅ (eventi di zona) | ✅ (eventi nazionali) |
 | App RTIT: Planner e prossimi eventi | unità = tavola, area = zona | unità = zona | eventi nazionali (`--nazionali`) |

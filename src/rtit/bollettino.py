@@ -18,6 +18,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from .markdown import extract_section, parse_frontmatter
 from .profile import direttivo_member, resolve_path
@@ -32,6 +33,18 @@ INVITO_LINE_RE = re.compile(r"\*\*(.+?),\s*ore\s+([^*]+)\*\*\s*[—–-]\s*(.+)"
 TABLE_ROW_RE = re.compile(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|\s*$", re.MULTILINE)
 FIRMA_RE = re.compile(r"-\s*\*\*(Presidente|Segretario)\*\*\s*:\s*(.+?)\s*[—–-]\s*(.+)\s*$", re.MULTILINE | re.I)
 APERTA_BULLET_RE = re.compile(r"^-\s*Aperta a:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
+# Una riga per immagine: `- ../Altri documenti/foto.jpg` oppure `- ![testo](../Altri documenti/foto.jpg)`,
+# con l'altezza facoltativa in fondo: `| 5 cm` (o `| 50 mm`). Elenco con -, *, + o numerato, anche rientrato.
+IMMAGINE_RE = re.compile(
+    r"^\s*(?:[-*+]|\d+[.)])\s+"
+    r"(?:!\[[^\]]*\]\((?P<md>[^)]+)\)|(?P<path>[^|]+?))"
+    r"\s*(?:\|\s*(?P<h>\d+(?:[.,]\d+)?)\s*(?P<unita>cm|mm)?)?\s*$",
+    re.IGNORECASE,
+)
+COMMENTO_RE = re.compile(r"^\s*<!--.*-->\s*$")
+IMMAGINI_FORMATI = {".png", ".jpg", ".jpeg", ".gif", ".bmp"}
+ALTEZZA_IMMAGINI_CM = 3.75  # stessa altezza per tutte: stanno affiancate su una riga
+LARGHEZZA_RIGA_CM = 12.0  # spazio per la riga di immagini nella colonna dell'invito (spazi fra le immagini esclusi)
 
 
 class BollettinoError(Exception):
@@ -96,6 +109,88 @@ def _firma(firme: dict[str, tuple[str, str]], profile: dict[str, Any], ruolo: st
 
 def _parse_table(invito: str) -> dict[str, str]:
     return {m.group(1).strip().lower(): m.group(2).strip() for m in TABLE_ROW_RE.finditer(invito)}
+
+
+def parse_immagini(section: str) -> list[dict[str, Any]]:
+    """Righe della sezione `## Immagini`: percorso (relativo alla nota) e altezza (cm o mm).
+
+    Una riga non vuota che non si riesce a leggere ferma la generazione: meglio un errore che un
+    bollettino senza l'immagine richiesta.
+    """
+    immagini = []
+    illeggibili = []
+    for riga in section.splitlines():
+        if not riga.strip() or COMMENTO_RE.match(riga):
+            continue
+        m = IMMAGINE_RE.match(riga)
+        if not m:
+            illeggibili.append(riga.strip())
+            continue
+        percorso = unquote((m.group("md") or m.group("path")).strip().strip("<>"))
+        voce: dict[str, Any] = {"percorso": percorso}
+        if m.group("h"):
+            valore = float(m.group("h").replace(",", "."))
+            voce["altezza_cm"] = valore / 10 if (m.group("unita") or "").lower() == "mm" else valore
+        immagini.append(voce)
+    if illeggibili:
+        raise BollettinoError(
+            "Immagini: righe non lette: "
+            + "; ".join(f"'{r}'" for r in illeggibili)
+            + ". Formato: '- ../Altri documenti/foto.jpg', con l'altezza facoltativa in fondo: '| 5 cm'"
+        )
+    return immagini
+
+
+def normalizza_immagini(immagini: Any, base: Path) -> list[dict[str, Any]]:
+    """Percorsi assoluti (relativi a `base`), file esistenti e formati che Word accetta.
+
+    Accetta una lista di percorsi o di voci `{percorso, altezza_cm}`; si ferma con un errore chiaro
+    invece di produrre un bollettino senza le immagini richieste.
+    """
+    if not immagini:
+        return []
+    if not isinstance(immagini, list):
+        raise BollettinoError("Immagini: serve una lista di percorsi (o di voci con 'percorso' e 'altezza_cm').")
+    ok: list[dict[str, Any]] = []
+    problemi: list[str] = []
+    for voce in immagini:
+        if isinstance(voce, str):
+            voce = {"percorso": voce}
+        if not isinstance(voce, dict) or not voce.get("percorso"):
+            problemi.append(f"voce senza percorso: {voce!r}")
+            continue
+        p = Path(str(voce["percorso"])).expanduser()
+        p = p if p.is_absolute() else (base / p).resolve()
+        try:
+            altezza = float(voce.get("altezza_cm") or ALTEZZA_IMMAGINI_CM)
+        except (TypeError, ValueError):
+            altezza = 0.0
+        if not p.is_file():
+            problemi.append(f"file non trovato: {p}")
+        elif p.suffix.lower() not in IMMAGINI_FORMATI:
+            problemi.append(f"formato non supportato ({p.name}): usa PNG, JPG, GIF o BMP")
+        elif not 0.5 <= altezza <= 20:
+            problemi.append(f"altezza fuori misura ({p.name}: {voce.get('altezza_cm')}): da 0,5 a 20 cm")
+        else:
+            ok.append({"percorso": str(p), "altezza_cm": altezza})
+    if problemi:
+        raise BollettinoError("Immagini: " + "; ".join(problemi))
+    return ok
+
+
+def altezze_in_riga(immagini: list[dict[str, Any]], larghezza_cm: float = LARGHEZZA_RIGA_CM) -> list[float]:
+    """Altezze finali: se alle altezze richieste le immagini non stanno affiancate, si riducono tutte
+    nella stessa proporzione, così restano su una riga e non spingono le firme in una seconda pagina."""
+    from docx.image.image import Image as DocxImage
+
+    altezze = [float(i["altezza_cm"]) for i in immagini]
+    larghezze = []
+    for voce, h in zip(immagini, altezze, strict=True):
+        img = DocxImage.from_file(voce["percorso"])
+        larghezze.append(h * img.px_width / img.px_height)
+    totale = sum(larghezze)
+    fattore = min(1.0, larghezza_cm / totale) if totale else 1.0
+    return [round(h * fattore, 2) for h in altezze]
 
 
 def build_context_from_md(md_path: Path, profile: dict[str, Any]) -> dict[str, Any]:
@@ -170,6 +265,7 @@ def build_context_from_md(md_path: Path, profile: dict[str, Any]) -> dict[str, A
             "tel_presidente": tel_pres,
             "segretario": segretario,
             "tel_segretario": tel_seg,
+            "immagini": normalizza_immagini(parse_immagini(extract_section(body, "Immagini") or ""), md_path.parent),
         }
     )
     return ctx
@@ -182,8 +278,10 @@ def template_path(profile: dict[str, Any], override: Path | None = None) -> Path
     return custom or DEFAULT_TEMPLATE
 
 
-def render_docx(template: Path, context: dict[str, Any], out_docx: Path, profile: dict[str, Any]) -> None:
-    from docxtpl import DocxTemplate
+def render_docx(template: Path, context: dict[str, Any], out_docx: Path, profile: dict[str, Any]) -> list[str]:
+    """Compila il modello; restituisce gli avvisi (es. immagini che il modello non sa dove mettere)."""
+    from docx.shared import Mm
+    from docxtpl import DocxTemplate, InlineImage
 
     tpl = DocxTemplate(str(template))
     if template == DEFAULT_TEMPLATE:
@@ -192,9 +290,22 @@ def render_docx(template: Path, context: dict[str, Any], out_docx: Path, profile
             logo_path = resolve_path(profile, logo)
             if logo_path and logo_path.is_file():
                 tpl.replace_media(str(placeholder), str(logo_path))
-    tpl.render({k: v for k, v in context.items() if not k.startswith("_")})
+    ctx = {k: v for k, v in context.items() if not k.startswith("_")}
+    avvisi: list[str] = []
+    immagini = ctx.get("immagini") or []
+    if immagini and "immagini" not in tpl.get_undeclared_template_variables():
+        avvisi.append(
+            f"Il modello {template.name} non ha il posto per le immagini ({{% for img in immagini %}}): "
+            f"{len(immagini)} immagini non inserite. Aggiungile a mano o aggiorna il modello."
+        )
+    altezze = altezze_in_riga(immagini)
+    ctx["immagini"] = [
+        InlineImage(tpl, i["percorso"], height=Mm(h * 10)) for i, h in zip(immagini, altezze, strict=True)
+    ]
+    tpl.render(ctx)
     out_docx.parent.mkdir(parents=True, exist_ok=True)
     tpl.save(str(out_docx))
+    return avvisi
 
 
 def _soffice() -> str | None:
@@ -239,10 +350,12 @@ def render(
     template: Path | None = None,
     pdf: bool = True,
     force: bool = False,
+    base_immagini: Path | None = None,
 ) -> dict[str, Any]:
     """Genera DOCX (+PDF) in `out_dir`, di default la cartella della nota (`<evento>/Bollettini/`).
 
     Non copia nulla altrove: con `out_dir` su una cartella di anteprima l'archivio resta intatto.
+    Le immagini di un contesto JSON sono relative a `base_immagini` (la cartella del file JSON).
     """
     if context is None:
         if md is None:
@@ -251,6 +364,7 @@ def render(
     else:
         anno = str(context.get("anno_sociale") or context.get("anno_associativo") or "")
         context = {**header_context(profile, anno), **context}
+        context["immagini"] = normalizza_immagini(context.get("immagini"), base_immagini or Path.cwd())
     tpl = template_path(profile, template)
     if not tpl.is_file():
         raise BollettinoError(f"Template non trovato: {tpl}")
@@ -265,8 +379,10 @@ def render(
             + ", ".join(existing)
             + ". Per una prova usa --out-dir su una cartella di anteprima."
         )
-    render_docx(tpl, context, out_docx, profile)
+    avvisi = render_docx(tpl, context, out_docx, profile)
     result: dict[str, Any] = {"docx": str(out_docx), "pdf": None, "pdf_via": None}
+    if avvisi:
+        result["avvisi"] = avvisi
     if pdf:
         ok, via = convert_pdf(out_docx, out_pdf)
         result["pdf"] = str(out_pdf) if ok else None
