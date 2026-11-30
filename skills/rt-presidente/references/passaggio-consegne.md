@@ -28,7 +28,7 @@ Proponi di salvare la checklist compilata come `AAAA-MM-GG Passaggio di consegne
 | Archivio condiviso della tavola su un account o drive **della tavola**, non personale | prassi consigliata (skill `rt-primi-passi`, sezione "Archivio condiviso") | | | |
 | Accessi **da aggiungere**: membri del nuovo direttivo | prassi consigliata | | | |
 | Accessi **da togliere**: chi esce dal direttivo; rigenerare l'indirizzo iCal segreto del calendario | prassi consigliata | | | |
-| Documenti legali al loro posto: `Statuto e regolamenti`, `Fiscale e PEC`, `Banca`, `Loghi e modelli` | prassi consigliata | | | |
+| Documenti legali al loro posto: `Statuto e regolamenti`, `Fiscale e PEC`, `Banca`; nella radice `Loghi e modelli` e `Soci e contatti` (condivisa solo con il nuovo direttivo) | prassi consigliata | | | |
 | Cartelle dell'anno nuovo create (`rtit archivio struttura --anno AAAA-AAAA --applica`) | prassi consigliata | | | |
 | Doppioni risolti (`rtit archivio verifica`) | prassi consigliata | | | |
 
@@ -85,7 +85,7 @@ Proponi di salvare la checklist compilata come `AAAA-MM-GG Passaggio di consegne
 | --- | --- | --- | --- | --- |
 | Account social della tavola (Instagram, Facebook, LinkedIn): amministratori aggiornati, chi esce rimosso | prassi consigliata | | | |
 | Materiali del P.R.O. (incarico fiduciario per social e comunicazione) e del Corrispondente (carica eletta: stampa, altre tavole, Editore Nazionale): piano social, foto, grafiche, contatti stampa in `Comunicazione/` | prassi consigliata (skill `rt-comunicazione`) | | | |
-| Loghi di tavola e modello del bollettino in `Documenti legali/Loghi e modelli/` | § 9.2; § 6.4 | | | |
+| Loghi di tavola e modello del bollettino in `Loghi e modelli/` | § 9.2; § 6.4 | | | |
 
 ### 8. Profilo dell'assistente
 

@@ -91,9 +91,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("archivio", parents=[common], help="Archivio condiviso: struttura dell'anno e doppioni")
     ac = p.add_subparsers(dest="azione", required=True)
-    q = ac.add_parser("verifica", parents=[common], help="Cartelle evento con la stessa data (possibili doppioni)")
     q = ac.add_parser(
-        "struttura", parents=[common], help="Documenti legali e cartelle dell'anno sociale (dry-run senza --applica)"
+        "verifica",
+        parents=[common],
+        help="Cartelle evento con la stessa data (possibili doppioni) e cartelle generali da spostare nella radice",
+    )
+    q = ac.add_parser(
+        "struttura",
+        parents=[common],
+        help="Documenti legali, cartelle generali nella radice e cartelle dell'anno sociale (dry-run senza --applica)",
     )
     q.add_argument("--anno", help="AAAA-AAAA (default: anno sociale corrente)")
     q.add_argument("--applica", action="store_true")
@@ -281,7 +287,14 @@ def _dispatch(args: argparse.Namespace, profile: dict[str, Any]) -> int:
         r = root or archive.archive_root(profile)
         if args.azione == "verifica":
             groups = archive.same_date_duplicates(profile, r)
-            _print({"archivio": str(r), "duplicati_stessa_data": groups})
+            out = {"archivio": str(r), "duplicati_stessa_data": groups}
+            da_spostare = archive.general_folders_to_move(profile, r)
+            if da_spostare:
+                out["cartelle_da_spostare"] = da_spostare
+            avvisi = archive.folder_profile_warnings(profile)
+            if avvisi:
+                out["avvisi"] = avvisi
+            _print(out)
             return 0
         from .profile import anno_sociale, today_in_tz
 
@@ -300,6 +313,7 @@ def _dispatch(args: argparse.Namespace, profile: dict[str, Any]) -> int:
             out_dir=args.out_dir,
             basename=args.basename,
             template=args.template,
+            base_immagini=args.json_contesto.expanduser().resolve().parent if args.json_contesto else None,
             pdf=not args.no_pdf,
             force=args.force,
         )

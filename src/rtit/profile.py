@@ -23,7 +23,9 @@ CARTELLE_ANNO = ("eventi", "direttivo", "tesoreria", "comunicazione")
 # Default di `archivio.*`: percorsi relativi alla cartella principale dell'archivio condiviso
 DEFAULT_ARCHIVIO: dict[str, Any] = {
     "documenti_legali": "Documenti legali",
-    "cartelle_legali": ["Statuto e regolamenti", "Fiscale e PEC", "Banca", "Loghi e modelli"],
+    "cartelle_legali": ["Statuto e regolamenti", "Fiscale e PEC", "Banca"],
+    # Cartelle permanenti nella radice dell'archivio: non sono documenti legali né di un solo anno sociale
+    "cartelle_generali": ["Loghi e modelli", "Soci e contatti"],
     "anni": "Anni sociali/{anno}",
     "eventi": "Anni sociali/{anno}/Eventi",
     "direttivo": "Anni sociali/{anno}/Direttivo",

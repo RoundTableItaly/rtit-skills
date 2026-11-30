@@ -31,5 +31,5 @@ Le skill aiutano a gestire una associazione fatta di persone. Queste regole valg
 
 - Nessun dato reale nel repository: esempi solo con la tavola fittizia "RT 99 Esempio" e numeri `+39 000 …`.
 - `rtit-profilo.yaml`, `rtit-profilo.yml`, `*.decisioni.yaml`, `anteprima/` e `preview/` sono in `.gitignore`.
-- La CI esegue `tools/check_leaks.py`, che blocca numeri di telefono reali, email personali e percorsi locali. I maintainer possono aggiungere una lista di termini privati con la variabile `RTIT_LEAK_DENYLIST`, che non sta nel repository.
+- La CI esegue `tools/check_leaks.py`, che blocca numeri di telefono reali, email personali e percorsi locali. I maintainer possono aggiungere una lista di termini privati con la variabile `RTIT_LEAK_DENYLIST`, che non sta nel repository (in CI è un segreto del repository). Il log della CI è pubblico: il controllo non ripete mai ciò che trova, ma indica file, riga, tipo e i primi caratteri, e per un termine della lista solo il suo numero d'ordine.
 - Hai pubblicato per errore un dato personale? Segnalalo subito ai maintainer: va rimosso anche dalla storia git.

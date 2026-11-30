@@ -17,8 +17,9 @@
 ├── Documenti legali/              documenti legali generali dell'associazione
 │   ├── Statuto e regolamenti/
 │   ├── Fiscale e PEC/
-│   ├── Banca/
-│   └── Loghi e modelli/
+│   └── Banca/
+├── Loghi e modelli/               loghi, stemma, modello del bollettino, carta intestata
+├── Soci e contatti/               elenco soci e contatti (dati personali: solo direttivo)
 └── Anni sociali/
     └── 2026-2027/
         ├── _Indice 2026-2027.md
@@ -33,7 +34,9 @@
         └── Comunicazione/             piano social, materiali P.R.O.
 ```
 
-`rtit archivio struttura --applica` crea `Documenti legali/` con le sottocartelle (se mancano) e le cartelle dell'anno con l'indice; `rtit evento nuovo --applica` crea la cartella dell'evento con `Bollettini/`, `Form/` e `Altri documenti/`. Nessuno dei due sovrascrive file esistenti.
+`rtit archivio struttura --applica` crea `Documenti legali/` con le sottocartelle e le cartelle generali nella radice (se mancano) e le cartelle dell'anno con l'indice; `rtit evento nuovo --applica` crea la cartella dell'evento con `Bollettini/`, `Form/` e `Altri documenti/`. Nessuno dei due sovrascrive file esistenti.
+
+**Archivio fatto con una versione precedente.** Se `Loghi e modelli` (o `Soci e contatti`) sta ancora dentro `Documenti legali/`, `rtit archivio struttura` non la ricrea vuota nella radice e la elenca in `da_spostare`; `rtit archivio verifica` la elenca in `cartelle_da_spostare`. Nessuno dei due sposta nulla: proponi all'utente lo spostamento nella radice e, con il suo sì, aggiorna nello stesso momento i percorsi nel profilo (`bollettino.template`, `intestazione.loghi`, `archivio.cartelle_legali`). Sullo stesso cloud lo spostamento conserva link e condivisioni.
 
 ## Cosa va in ogni cartella
 
@@ -43,8 +46,9 @@
 | **Documenti legali/** | Documenti che valgono per più anni sociali | — |
 | ├ Statuto e regolamenti | Statuto, regolamenti nazionali e di tavola, atto di charter | Statuto in vigore, Regolamento furti |
 | ├ Fiscale e PEC | Codice fiscale, Modelli AA5 inviati, credenziali e istruzioni PEC (senza password in chiaro) | `2026-06-20 Modello AA5.pdf` |
-| ├ Banca | Contratto del conto, variazioni di intestatario, verbali di elezione consegnati in banca | `2026-06-25 Variazione intestatario.pdf` |
-| └ Loghi e modelli | Logo e stemma della tavola, modello Word del bollettino, carta intestata | `bollettino-tavola.docx` |
+| └ Banca | Contratto del conto, variazioni di intestatario, verbali di elezione consegnati in banca | `2026-06-25 Variazione intestatario.pdf` |
+| **Loghi e modelli/** | Identità grafica e modelli, validi per più anni: logo e stemma della tavola (file ad alta risoluzione), modello Word del bollettino, carta intestata, gagliardetto | `bollettino-tavola.docx` |
+| **Soci e contatti/** | Elenco soci, contatti, rubriche utili. Sono **dati personali**: la cartella resta condivisa solo con il direttivo, mai con un link pubblico. Allergie e intolleranze no: sono dati sanitari, stanno in `invitati.md` dell'evento e si cancellano dopo (vedi [privacy](../../../docs/privacy.md)) | `Elenco soci.xlsx` |
 | **Anni sociali/AAAA-AAAA/** | Tutto ciò che riguarda un solo anno sociale | — |
 | ├ `_Indice AAAA-AAAA.md` | Indice dell'anno (vedi sotto) | — |
 | ├ Eventi/ | Una cartella per evento | `2027-10-09 Cena d'autunno/` |
@@ -82,7 +86,8 @@ Per iscrizioni, sondaggi o raccolta di preferenze dell'evento:
 | `servizio` | `cartella` | `google-drive` · `onedrive` · `sharepoint` · `dropbox` · `nextcloud` · `cartella` (informativo) |
 | `link` | `markdown` | `markdown` (link relativi) o `wikilink` (Obsidian) |
 | `documenti_legali` | `Documenti legali` | Cartella dei documenti legali |
-| `cartelle_legali` | `["Statuto e regolamenti", "Fiscale e PEC", "Banca", "Loghi e modelli"]` | Sottocartelle dei documenti legali |
+| `cartelle_legali` | `["Statuto e regolamenti", "Fiscale e PEC", "Banca"]` | Sottocartelle dei documenti legali |
+| `cartelle_generali` | `["Loghi e modelli", "Soci e contatti"]` | Cartelle permanenti nella radice, fuori dai documenti legali e dagli anni sociali |
 | `anni` | `Anni sociali/{anno}` | Cartella dell'anno sociale |
 | `eventi` | `Anni sociali/{anno}/Eventi` | Cartelle evento `AAAA-MM-GG Nome/` |
 | `cartelle_evento` | `["Bollettini", "Form", "Altri documenti"]` | Sottocartelle create in ogni evento |

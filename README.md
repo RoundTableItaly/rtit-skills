@@ -24,7 +24,9 @@ Le skill lavorano su una cartella del cloud della tavola (Google Drive, OneDrive
 ```
 <Archivio condiviso>/
 ├── rtit-profilo.yaml · rtit-profilo.decisioni.yaml
-├── Documenti legali/              Statuto e regolamenti, Fiscale e PEC, Banca, Loghi e modelli
+├── Documenti legali/              Statuto e regolamenti, Fiscale e PEC, Banca
+├── Loghi e modelli/               loghi, stemma, modello del bollettino, carta intestata
+├── Soci e contatti/               elenco soci e contatti (dati personali: solo direttivo)
 └── Anni sociali/
     └── 2026-2027/
         ├── _Indice 2026-2027.md   eventi, bollettini, verbali, note per il passaggio di consegne

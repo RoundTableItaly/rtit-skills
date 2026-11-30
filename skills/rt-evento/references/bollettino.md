@@ -32,6 +32,7 @@ Numero progressivo, data di emissione, titolo breve, anno sociale `AAAA-AAAA` (i
 1. Giorno, data e ora (coerenti con evento e calendario) e titolo dell'invito
 2. Paragrafo descrittivo di 1–3 frasi (facoltativo) e note pratiche in elenco (parcheggio, cosa è incluso, posti limitati, "Aperta a: …")
 3. Tabella: **Location** (indirizzo completo), **Dress code** ("Informale" va bene), **Costo** (soci in quota / esterni), **Conferma entro** *oppure* **Prenotazione entro** — tutti obbligatori; **Maps** facoltativa
+4. Immagini (facoltative): foto della location, logo di un club ospite, locandina. Proponi quelle che trovi in `Altri documenti/` dell'evento e chiedi quali usare; solo PNG, JPG, GIF o BMP (un PDF va prima esportato in immagine). Loghi di altri club o di sponsor solo con il loro consenso; per i loghi RT valgono le regole qui sopra
 
 **Controllo**: luogo, costo, scadenza, dress code. Se manca qualcosa, elenca cosa manca e chiedi.
 

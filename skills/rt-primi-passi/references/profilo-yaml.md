@@ -15,17 +15,18 @@ Esempio completo e commentato: `rtit profilo nuovo` (copia `src/rtit/templates/p
 | `quota_default` | numero | `25` | Quota proposta nei pack evento |
 | `intestazione.sito/ritrovi/charter/tavola_madrina` | testo | `—` | Colonna sinistra del bollettino |
 | `intestazione.sede` | lista di righe | — | Indirizzo della sede |
-| `intestazione.loghi` | lista di PNG (max 2) | segnaposto | Loghi del bollettino (percorsi relativi al profilo) |
+| `intestazione.loghi` | lista di PNG (max 2) | segnaposto | Loghi del bollettino in cima alla colonna sinistra: stemma (sotto), logo Round Table (sopra); percorsi relativi al profilo |
 | `direttivo.anno` | `AAAA-AAAA` | anno del bollettino | Titolo "Consiglio Direttivo" |
 | `direttivo.membri[]` | `{ruolo, nome, telefono?}` | — | Elenco direttivo + firme Presidente/Segretario |
 | `bollettino.destinatari_pc` | lista | per livello | Riquadro "e p.c." |
 | `bollettino.aperta_a` | testo | Tablers, ex Tablers, aspiranti e amici | Riga "La serata è aperta a" |
-| `bollettino.template` | percorso DOCX | modello generico | Modello Word della tavola (es. in `Documenti legali/Loghi e modelli/`) |
+| `bollettino.template` | percorso DOCX | modello generico | Modello Word della tavola (es. in `Loghi e modelli/`) |
 | `archivio.percorso` | percorso | — | Cartella **condivisa** della tavola (Drive, OneDrive, Dropbox… sincronizzata); `"."` se il profilo sta nella radice. Senza, si lavora in chat o via connettore |
 | `archivio.servizio` | testo | `cartella` | `google-drive`, `onedrive`, `sharepoint`, `dropbox`, `nextcloud`, `cartella` |
 | `archivio.link` | `markdown`/`wikilink` | `markdown` | Stile dei link (wikilink per Obsidian) |
 | `archivio.documenti_legali` | percorso | `Documenti legali` | Documenti legali generali (vedi [struttura-archivio.md](struttura-archivio.md)) |
-| `archivio.cartelle_legali` | lista | `Statuto e regolamenti`, `Fiscale e PEC`, `Banca`, `Loghi e modelli` | Sottocartelle dei documenti legali |
+| `archivio.cartelle_legali` | lista | `Statuto e regolamenti`, `Fiscale e PEC`, `Banca` | Sottocartelle dei documenti legali |
+| `archivio.cartelle_generali` | lista | `Loghi e modelli`, `Soci e contatti` | Cartelle permanenti nella radice dell'archivio |
 | `archivio.anni` | pattern con `{anno}` | `Anni sociali/{anno}` | Cartella dell'anno sociale |
 | `archivio.eventi` / `direttivo` / `tesoreria` / `comunicazione` | pattern con `{anno}` | `Anni sociali/{anno}/Eventi` … | Cartelle dell'anno |
 | `archivio.cartelle_evento` | lista | `Bollettini`, `Form`, `Altri documenti` | Sottocartelle di ogni evento (il bollettino sta in `Bollettini/`) |
